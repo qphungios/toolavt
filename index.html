@@ -70,13 +70,13 @@ button:focus-visible,.drop:focus-visible,a:focus-visible{outline:3px solid var(-
 <body>
 <main>
   <h1>AssetIndexer - by @qphungios</h1>
-  <p class="sub">Nhập 1 file có tên “AssetIndexer” (đuôi file nào cũng được)</p>
+  <p class="sub">Nhập 1 file có tên “AssetIndexer” </p>
 
   <section>
     <h2>1. Nhập file</h2>
     <div class="drop" id="drop" tabindex="0" role="button" aria-label="Chọn file">
       <strong>Kéo thả file vào đây hoặc chạm để chọn</strong>
-      <span>Chỉ nhận 1 file có tên AssetIndexer, ví dụ AssetIndexer.txt, AssetIndexer.crt</span>
+      <span>Chỉ nhận 1 file có tên AssetIndexer</span>
     </div>
     <input type="file" id="pick">
     <div class="row">
@@ -88,25 +88,25 @@ button:focus-visible,.drop:focus-visible,a:focus-visible{outline:3px solid var(-
     <div class="info" id="info" hidden>
       <h3>Thông tin file</h3>
       <dl>
-        <dt>Tên file</dt><dd id="iName"></dd>
-        <dt>Đuôi file</dt><dd id="iExt"></dd>
-        <dt>Dung lượng</dt><dd id="iSize"></dd>
-        <dt>Loại file</dt><dd id="iType"></dd>
+        <dt>Check File</dt><dd id="iName"></dd>
+        <dt>Định Dạng</dt><dd id="iExt"></dd>
+        <dt>Kiểm Tra Byte</dt><dd id="iSize"></dd>
+        <dt>Loại file </dt><dd id="iType"></dd>
         <dt>Sửa đổi lần cuối</dt><dd id="iDate"></dd>
       </dl>
     </div>
   </section>
 
   <section>
-    <h2>2. File mẫu</h2>
-    <p class="hint">Chọn một file mẫu để xem giới thiệu.</p>
+    <h2>2. Mẫu Offset </h2>
+    <p class="hint">Chọn 1 Ofset Cần Thay Thế</p>
     <div class="samples" id="samples"></div>
     <div class="sample-detail" id="sampleDetail" hidden>
       <h3 id="sName"></h3>
       <small id="sFile"></small>
       <p id="sDesc"></p>
       <div class="row">
-        <button class="primary" id="btnSample">Tải file mẫu</button>
+        <button class="primary" id="btnSample">Tiến Hành Thay Offset</button>
       </div>
     </div>
   </section>
@@ -124,9 +124,9 @@ const CONFIG = {
   keyword: "assetindexer",           // chỉ nhận file có tên chứa từ này (không phân biệt hoa/thường, bất kỳ đuôi nào)
   // 5 file mẫu – đổi url thành link thật của bạn sau
   samples: [
-    { name: "File mẫu 1", file: "AssetIndexer_1.txt", url: "https://github.com",
-      desc: "Mẫu cơ bản dạng văn bản (.txt). Phù hợp để thử nhập file lần đầu và kiểm tra thông tin file hiển thị." },
-    { name: "File mẫu 2", file: "AssetIndexer_2.crt", url: "https://github.com",
+    { name: "Tool Make Định Vị", file: "tool by @qphungios", url: "https://qphungios.github.io/shader/",
+      desc: "tool tạo định vị nhân vật với cham súng" },
+    { name: "Offset Neck", file: "Thay ", url: "https://github.com",
       desc: "Mẫu dạng chứng chỉ (.crt). Dùng để kiểm tra việc nhận file theo tên, không phụ thuộc đuôi file." },
     { name: "File mẫu 3", file: "AssetIndexer_3.json", url: "https://github.com",
       desc: "Mẫu cấu hình dạng JSON. Có cấu trúc dữ liệu rõ ràng, dễ chỉnh sửa theo nhu cầu." },
@@ -135,10 +135,10 @@ const CONFIG = {
     { name: "File mẫu 5", file: "AssetIndexer_5.zip", url: "https://github.com",
       desc: "Mẫu dạng nén (.zip) gồm nhiều thành phần. Dùng để thử với file có dung lượng lớn hơn." }
   ],
-  contactText: "Cần hỗ trợ? Liên hệ qua các kênh dưới đây.",
+  contactText: "Buy H4ck Safe Ib Admin",
   contactLinks: [
-    { label: "Telegram", url: "https://t.me/qphungioz" },
-    { label: "Facebook", url: "https://www.facebook.com/share/1NgMJJaUb3/?mibextid=wwXIfr" },
+    { label: "Telegram", url: "https://t.me/qphungios" },
+    { label: "Kênh Tele", url: "https://t.me/qphungioz" },
     { label: "Zalo",    url: "https://zalo.me/0348609562" }
   ]
 };
