@@ -109,8 +109,8 @@ a.btn[hidden],section[hidden]{display:none}
       <small id="sFile"></small>
       <p id="sDesc"></p>
       <div class="row">
-        <button class="primary" id="btnSample">Dowload 1</button>
-        <a class="btn" id="btnGo" href="#" target="_blank" rel="noopener noreferrer" hidden>Dowload 2</a>
+        <button class="primary" id="btnSample">Thay Ofset</button>
+        <a class="btn" id="btnGo" href="#" target="_blank" rel="noopener noreferrer" hidden>Tải File Đã Chỉnh Sửa</a>
       </div>
       <div class="dl-msg" id="dlMsg" role="status"></div>
     </div>
@@ -233,13 +233,13 @@ $("btnSample").onclick = () => {
   if(!current) return;
   resetDownload();
   $("btnSample").disabled = true;
-  let left = 10 + Math.floor(Math.random() * 6);   // chờ ngẫu nhiên 10–15 giây
-  const show = () => { $("dlMsg").textContent = `Đang chuẩn bị tải… còn ${left} giây`; };
+  let left = 10 + Math.floor(Math.random() * 6);   // chờ ngẫu nhiên 5–13 giây
+  const show = () => { $("dlMsg").textContent = `Đang Tiến Hành Thay Ofset còn ${left} giây`; };
   show();
   tick = setInterval(() => { left = Math.max(0, left - 1); show(); }, 1000);
   dlTimer = setTimeout(() => {
     clearInterval(tick);
-    $("dlMsg").textContent = "Đã sẵn sàng. Bấm nút Dowload bên cạnh để truy cập.";
+    $("dlMsg").textContent = "Tải File Đã Thay Ofset";
     $("btnSample").disabled = false;
     $("btnGo").href = current.url;                  // link tải của mẫu đang chọn (CONFIG.samples)
     $("btnGo").hidden = false;                      // hiện thêm nút Dowload bên cạnh
