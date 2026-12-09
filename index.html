@@ -109,8 +109,8 @@ a.btn[hidden],section[hidden]{display:none}
       <small id="sFile"></small>
       <p id="sDesc"></p>
       <div class="row">
-        <button class="primary" id="btnSample">Dowload </button>
-        <a class="btn" id="btnGo" href="https://github.com" target="_blank" rel="noopener noreferrer" hidden>Dowload</a>
+        <button class="primary" id="btnSample">Dowload 1</button>
+        <a class="btn" id="btnGo" href="#" target="_blank" rel="noopener noreferrer" hidden>Dowload 2</a>
       </div>
       <div class="dl-msg" id="dlMsg" role="status"></div>
     </div>
@@ -241,6 +241,7 @@ $("btnSample").onclick = () => {
     clearInterval(tick);
     $("dlMsg").textContent = "Đã sẵn sàng. Bấm nút Dowload bên cạnh để truy cập.";
     $("btnSample").disabled = false;
+    $("btnGo").href = current.url;                  // link tải của mẫu đang chọn (CONFIG.samples)
     $("btnGo").hidden = false;                      // hiện thêm nút Dowload bên cạnh
   }, left * 1000);
 };
