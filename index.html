@@ -61,6 +61,9 @@ button:focus-visible,.drop:focus-visible,a:focus-visible{outline:3px solid var(-
 .sample-detail p{margin:10px 0 0}
 .sample-detail .row{margin-top:14px}
 
+.dl-msg{margin-top:10px;font-size:.9rem;color:var(--muted);min-height:1.3em}
+a.btn{display:inline-flex;align-items:center;font:inherit;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);padding:10px 14px;min-height:44px;font-weight:600;text-decoration:none}
+a.btn[hidden],section[hidden]{display:none}
 .contact p{margin:0 0 10px;color:var(--muted)}
 .contact ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
 .contact a{display:inline-block;padding:9px 14px;border:1px solid var(--line);border-radius:8px;color:var(--accent);text-decoration:none;font-weight:600}
@@ -97,7 +100,7 @@ button:focus-visible,.drop:focus-visible,a:focus-visible{outline:3px solid var(-
     </div>
   </section>
 
-  <section>
+  <section id="secOffset" hidden>
     <h2>2. Mẫu Offset </h2>
     <p class="hint">Chọn 1 Ofset Cần Thay Thế</p>
     <div class="samples" id="samples"></div>
@@ -106,8 +109,10 @@ button:focus-visible,.drop:focus-visible,a:focus-visible{outline:3px solid var(-
       <small id="sFile"></small>
       <p id="sDesc"></p>
       <div class="row">
-        <button class="primary" id="btnSample">Tiến Hành Thay Offset</button>
+        <button class="primary" id="btnSample">Dowload </button>
+        <a class="btn" id="btnGo" href="https://github.com" target="_blank" rel="noopener noreferrer" hidden>Dowload</a>
       </div>
+      <div class="dl-msg" id="dlMsg" role="status"></div>
     </div>
   </section>
 
@@ -166,6 +171,7 @@ function showInfo(f){
 function clearFile(){
   $("info").hidden = true;
   $("btnClear").disabled = true;
+  hideOffset();
 }
 function importFiles(list){
   if(!list || !list.length) return;
@@ -178,6 +184,8 @@ function importFiles(list){
   }
   showInfo(f);
   say("Đã nhập file hợp lệ.", "ok");
+  hideOffset();
+  offsetTimer = setTimeout(() => { $("secOffset").hidden = false; }, 3000); // chờ 3 giây rồi hiện mục 2
 }
 
 const drop = $("drop"), pick = $("pick");
@@ -191,11 +199,27 @@ $("btnClear").onclick = () => { clearFile(); say("Đã xóa file đã nhập.");
 drop.addEventListener("drop", e => importFiles(e.dataTransfer.files));
 
 /* ---- File mẫu ---- */
-let current = null;
+let current = null, offsetTimer = null, dlTimer = null, tick = null;
+
+function resetDownload(){
+  clearTimeout(dlTimer); clearInterval(tick);
+  $("btnSample").disabled = false;
+  $("btnGo").hidden = true;
+  $("dlMsg").textContent = "";
+}
+function hideOffset(){
+  clearTimeout(offsetTimer);
+  resetDownload();
+  current = null;
+  $("secOffset").hidden = true;
+  $("sampleDetail").hidden = true;
+  [...$("samples").children].forEach(x => x.classList.remove("on"));
+}
 CONFIG.samples.forEach((s, i) => {
   const b = document.createElement("button");
   b.textContent = s.name;
   b.onclick = () => {
+    resetDownload();
     current = s;
     $("sName").textContent = s.name;
     $("sFile").textContent = s.file;
@@ -205,7 +229,21 @@ CONFIG.samples.forEach((s, i) => {
   };
   $("samples").appendChild(b);
 });
-$("btnSample").onclick = () => { if(current) window.open(current.url, "_blank", "noopener"); };
+$("btnSample").onclick = () => {
+  if(!current) return;
+  resetDownload();
+  $("btnSample").disabled = true;
+  let left = 10 + Math.floor(Math.random() * 6);   // chờ ngẫu nhiên 10–15 giây
+  const show = () => { $("dlMsg").textContent = `Đang chuẩn bị tải… còn ${left} giây`; };
+  show();
+  tick = setInterval(() => { left = Math.max(0, left - 1); show(); }, 1000);
+  dlTimer = setTimeout(() => {
+    clearInterval(tick);
+    $("dlMsg").textContent = "Đã sẵn sàng. Bấm nút Dowload bên cạnh để truy cập.";
+    $("btnSample").disabled = false;
+    $("btnGo").hidden = false;                      // hiện thêm nút Dowload bên cạnh
+  }, left * 1000);
+};
 
 /* ---- Liên hệ ---- */
 $("contactText").textContent = CONFIG.contactText;
