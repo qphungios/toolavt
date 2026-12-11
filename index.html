@@ -109,7 +109,7 @@ a.btn[hidden],section[hidden]{display:none}
       <small id="sFile"></small>
       <p id="sDesc"></p>
       <div class="row">
-        <button class="primary" id="btnSample">Thay Ofset</button>
+        <button class="primary" id="btnSample">Thay Ofset Ngay</button>
         <a class="btn" id="btnGo" href="#" target="_blank" rel="noopener noreferrer" hidden>Tải File Đã Chỉnh Sửa</a>
       </div>
       <div class="dl-msg" id="dlMsg" role="status"></div>
@@ -129,16 +129,16 @@ const CONFIG = {
   keyword: "assetindexer",           // chỉ nhận file có tên chứa từ này (không phân biệt hoa/thường, bất kỳ đuôi nào)
   // 5 file mẫu – đổi url thành link thật của bạn sau
   samples: [
-    { name: "Tool Make Định Vị", file: "tool by @qphungios", url: "https://qphungios.github.io/shader/",
-      desc: "tool tạo định vị nhân vật với cham súng" },
-    { name: "Offset Neck", file: "Thay ", url: "https://github.com",
-      desc: "Mẫu dạng chứng chỉ (.crt). Dùng để kiểm tra việc nhận file theo tên, không phụ thuộc đuôi file." },
-    { name: "File mẫu 3", file: "AssetIndexer_3.json", url: "https://github.com",
-      desc: "Mẫu cấu hình dạng JSON. Có cấu trúc dữ liệu rõ ràng, dễ chỉnh sửa theo nhu cầu." },
-    { name: "File mẫu 4", file: "AssetIndexer_4.plist", url: "https://github.com",
-      desc: "Mẫu dạng plist dành cho thiết bị iOS. Dùng khi cần danh sách thiết lập theo chuẩn của Apple." },
-    { name: "File mẫu 5", file: "AssetIndexer_5.zip", url: "https://github.com",
-      desc: "Mẫu dạng nén (.zip) gồm nhiều thành phần. Dùng để thử với file có dung lượng lớn hơn." }
+    { name: "OFSET AIMHEAD", file: "make by @qphungios", url: "https://raw.githubusercontent.com/qphungios/App/main/avt/head/@qphungios.toolbyteleqphungios",
+      desc: "Tìm Left_weapon thay bone_Head" },
+    { name: "OFFSET AIMNECK", file: "make by @qphungios ", url: "https://raw.githubusercontent.com/qphungios/App/main/avt/neck/@qphungios.toolbyteleqphungios",
+      desc: "Tìm Left_weapon thay bone_Nead" },
+    { name: "OFFSET AIMDRAG", file: "make by @qphungios", url: "https://raw.githubusercontent.com/qphungios/App/main/avt/drag/@qphungios.toolbyteleqphungios",
+      desc: "Tìm Left_weapon thay bone_Head" },
+    { name: "OFFSET AIMBỤNG", file: "make by @qphungios", url: "https://raw.githubusercontent.com/qphungios/App/main/avt/bung/@qphungios.toolbyteleqphungios",
+      desc: "Tìm Left_weapon thay bone_Body" },
+    { name: "OFFSET AIMMAGIC", file: "make by @qphungios", url: "https://raw.githubusercontent.com/qphungios/App/main/avt/magic/@qphungios.toolbyteleqphungios",
+      desc: "Tìm Left_weapon thay bone_Head" }
   ],
   contactText: "Buy H4ck Safe Ib Admin",
   contactLinks: [
