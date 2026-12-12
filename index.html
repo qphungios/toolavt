@@ -74,8 +74,11 @@ button:focus-visible,.drop:focus-visible,a:focus-visible{outline:3px solid var(-
 a.btn{display:inline-flex;align-items:center;font:inherit;border-radius:16px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);padding:10px 14px;min-height:44px;font-weight:600;text-decoration:none}
 a.btn[hidden],section[hidden]{display:none}
 .contact p{margin:0 0 10px;color:var(--muted)}
-.contact ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
-.contact a{display:inline-block;padding:9px 14px;border:1px solid var(--line);border-radius:16px;color:var(--accent);text-decoration:none;font-weight:600}
+.contact ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.contact li:last-child:nth-child(odd){grid-column:1/-1}
+.contact a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:64px;padding:10px 12px;text-align:center;border:1px solid var(--line);border-radius:20px;background:rgba(255,255,255,.05);box-shadow:inset 0 1px 0 rgba(255,255,255,.2);color:var(--ink);text-decoration:none;font-weight:600;line-height:1.3}
+.contact a small{color:var(--muted);font-weight:400;font-size:.8rem}
+.contact a.off{opacity:.45;pointer-events:none}
 .contact a:hover{border-color:var(--accent)}
 
 /* Thanh tab dưới */
@@ -101,6 +104,13 @@ input[type=text]{font:inherit;color:var(--ink);background:rgba(2,8,40,.4);border
 
 /* Tích xanh */
 .verified{display:inline-block;width:1.05em;height:1.05em;margin-left:6px;vertical-align:-.15em;flex:none;filter:drop-shadow(0 0 6px rgba(29,155,240,.55))}
+/* Thanh chờ tiến trình */
+.wait{margin-top:14px;padding:14px 16px;border:1px solid var(--line);border-radius:20px;background:rgba(255,255,255,.05);box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
+.wait[hidden]{display:none}
+.wait-top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:.9rem;color:var(--muted);margin-bottom:10px}
+.wait-top b{color:var(--ink);font-family:ui-monospace,Menlo,Consolas,monospace}
+.bar{height:12px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:1%;border-radius:999px;background:linear-gradient(90deg,#8fb8ff,#b99cff);box-shadow:0 0 12px rgba(143,184,255,.55)}
 /* Trang make dvi (nhúng tool) */
 #dviFrame{display:block;width:100%;height:900px;border:0;background:transparent;color-scheme:dark}
 .ptoast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translate(-50%,12px);max-width:88vw;padding:11px 18px;border-radius:20px;font-size:.9rem;color:var(--ink);text-align:center;background:rgba(255,255,255,.1);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--glass-line);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 10px 40px rgba(2,8,40,.4);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:30}
@@ -114,17 +124,14 @@ input[type=text]{font:inherit;color:var(--ink);background:rgba(2,8,40,.4);border
 
   <div class="page" id="p-home">
   <section>
-    <h2>tool tạo aim avatar</h2>
+    <h2>1. make aim</h2>
     <div class="drop" id="drop" tabindex="0" role="button" aria-label="Chọn file">
       <strong>Nhấn Vào Đây Để Nhập File</strong>
       <span>Tool Make Aim Chỉ Nhận File AssetIndexer</span>
     </div>
     <input type="file" id="pick">
-    <div class="row">
-      <button class="primary" id="btnFile">Chọn file</button>
-      <button id="btnClear" disabled>Xóa file đã nhập</button>
-    </div>
     <div class="msg" id="msg" role="status"></div>
+    <div class="wait" id="aimWait" hidden role="progressbar" aria-valuemin="1" aria-valuemax="100" aria-valuenow="1"><div class="wait-top"><span>Đang kiểm tra file, vui lòng chờ…</span><b>1%</b></div><div class="bar"><i></i></div></div>
 
     <div class="info" id="info" hidden>
       <h3>Thông tin file</h3>
@@ -136,7 +143,7 @@ input[type=text]{font:inherit;color:var(--ink);background:rgba(2,8,40,.4);border
   </section>
 
   <section id="secOffset" hidden>
-    <h2>thay offset từ mục có sẵn</h2>
+    <h2>2. Mẫu Offset </h2>
     <p class="hint">Chọn 1 Ofset Cần Thay Thế</p>
     <div class="samples" id="samples"></div>
     <div class="sample-detail" id="sampleDetail" hidden>
@@ -147,6 +154,7 @@ input[type=text]{font:inherit;color:var(--ink);background:rgba(2,8,40,.4);border
         <button class="primary" id="btnSample">Thay Ofset Ngay</button>
         <a class="btn" id="btnGo" href="#" target="_blank" rel="noopener noreferrer" hidden>Tải File Đã Chỉnh Sửa</a>
       </div>
+      <div class="wait" id="dlWait" hidden role="progressbar" aria-valuemin="1" aria-valuemax="100" aria-valuenow="1"><div class="wait-top"><span>Đang tiến hành thay offset…</span><b>1%</b></div><div class="bar"><i></i></div></div>
       <div class="dl-msg" id="dlMsg" role="status"></div>
     </div>
   </section>
@@ -227,15 +235,21 @@ button:focus-visible,#drop:focus-visible,summary:focus-visible{outline:3px solid
 .chk{display:flex;gap:8px;align-items:center;cursor:pointer;font-size:.9rem;color:var(--ink)}
 .chk input{accent-color:var(--accent);width:18px;height:18px;flex:none;cursor:pointer}
 .chk .dim{color:var(--muted);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.76rem}
+[hidden]{display:none!important}
+.wait{margin-bottom:14px;padding:14px 16px;border:1px solid var(--line);border-radius:20px;background:rgba(255,255,255,.05);box-shadow:var(--hl)}
+.wait-top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:.9rem;color:var(--muted);margin-bottom:10px}
+.wait-top b{color:var(--ink);font-family:ui-monospace,Menlo,Consolas,monospace}
+.bar{height:12px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:1%;border-radius:999px;background:linear-gradient(90deg,#8fb8ff,#b99cff);box-shadow:0 0 12px rgba(143,184,255,.55)}
 @media (max-width:600px){td:first-child{width:120px}}
 &lt;/style&gt;
 &lt;/head&gt;
 &lt;body&gt;
 &lt;div class=&quot;wrap&quot;&gt;
-  &lt;div class=&quot;container&quot;&gt
+  &lt;div class=&quot;container&quot;&gt;
 
     &lt;div class=&quot;brand&quot;&gt;
-      &lt;div class=&quot;brand-title&quot;&gt;tạo định vị từ shader &lt;/div&gt;
+      &lt;div class=&quot;brand-title&quot;&gt;tool make dvi - by @qphungios&lt;/div&gt;
       &lt;div class=&quot;brand-logo&quot;&gt;U&lt;/div&gt;
     &lt;/div&gt;
 
@@ -248,6 +262,13 @@ button:focus-visible,#drop:focus-visible,summary:focus-visible{outline:3px solid
     &lt;/div&gt;
 
     &lt;div id=&quot;info&quot;&gt;&lt;/div&gt;
+
+    &lt;div class=&quot;wait&quot; id=&quot;wait&quot; hidden role=&quot;progressbar&quot; aria-valuemin=&quot;1&quot; aria-valuemax=&quot;100&quot; aria-valuenow=&quot;1&quot;&gt;
+      &lt;div class=&quot;wait-top&quot;&gt;&lt;span&gt;Đang kiểm tra file, vui lòng chờ…&lt;/span&gt;&lt;b id=&quot;pct&quot;&gt;1%&lt;/b&gt;&lt;/div&gt;
+      &lt;div class=&quot;bar&quot;&gt;&lt;i id=&quot;barFill&quot;&gt;&lt;/i&gt;&lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;div id=&quot;features&quot; hidden&gt;
 
     &lt;div class=&quot;presets&quot; id=&quot;presets&quot;&gt;
       &lt;label class=&quot;pre sel&quot;&gt;
@@ -354,7 +375,13 @@ button:focus-visible,#drop:focus-visible,summary:focus-visible{outline:3px solid
       &lt;button id=&quot;go&quot; disabled&gt;Tạo file&lt;/button&gt;
     &lt;/div&gt;
 
+    &lt;div class=&quot;wait&quot; id=&quot;goWait&quot; hidden role=&quot;progressbar&quot; aria-valuemin=&quot;1&quot; aria-valuemax=&quot;100&quot; aria-valuenow=&quot;1&quot;&gt;
+      &lt;div class=&quot;wait-top&quot;&gt;&lt;span&gt;Đang tạo file, vui lòng chờ…&lt;/span&gt;&lt;b id=&quot;goPct&quot;&gt;1%&lt;/b&gt;&lt;/div&gt;
+      &lt;div class=&quot;bar&quot;&gt;&lt;i id=&quot;goFill&quot;&gt;&lt;/i&gt;&lt;/div&gt;
+    &lt;/div&gt;
+
     &lt;div id=&quot;out&quot;&gt;&lt;/div&gt;
+    &lt;/div&gt;
 
       &lt;/div&gt;
 &lt;/div&gt;
@@ -931,8 +958,9 @@ function unlockPresets(){
   selectPreset(1);
 }
 
+let pendingInfo = &#x27;&#x27;;
 async function detectFile(f){
-  const info = $(&#x27;#info&#x27;);
+  const info = { set innerHTML(v){ pendingInfo = v; } };
   info.innerHTML = &#x27;&lt;div class=&quot;msg warn&quot;&gt;Đang nhận diện file…&lt;/div&gt;&#x27;;
   try {
     if (!bundleData) bundleData = new Uint8Array(await f.arrayBuffer());
@@ -1238,7 +1266,40 @@ function setFile(f){
     `&lt;b&gt;${esc(f.name)}&lt;/b&gt;&lt;span&gt;${f.size.toLocaleString(&#x27;vi-VN&#x27;)} byte&lt;/span&gt;`;
   unlockPresets();
   $(&#x27;#go&#x27;).disabled = true;
-  detectFile(f);
+  runWait(f);
+}
+
+/* Chờ 3 giây (thanh 1 → 100%), chỉ hiện tính năng khi file hợp lệ */
+let waitRun = 0;
+function setPct(p){
+  $(&#x27;#pct&#x27;).textContent = p + &#x27;%&#x27;;
+  $(&#x27;#barFill&#x27;).style.width = p + &#x27;%&#x27;;
+  $(&#x27;#wait&#x27;).setAttribute(&#x27;aria-valuenow&#x27;, p);
+}
+function runWait(f){
+  const run = ++waitRun, feat = $(&#x27;#features&#x27;), wait = $(&#x27;#wait&#x27;);
+  feat.hidden = true;
+  $(&#x27;#out&#x27;).innerHTML = &#x27;&#x27;;
+  $(&#x27;#info&#x27;).innerHTML = &#x27;&#x27;;
+  pendingInfo = &#x27;&#x27;;
+  wait.hidden = false;
+  setPct(1);
+  const T = 3000, t0 = performance.now();
+  const timer = new Promise(res =&gt; {
+    const id = setInterval(() =&gt; {
+      if (run !== waitRun){ clearInterval(id); return res(); }
+      const p = Math.min(1, (performance.now() - t0) / T);
+      setPct(Math.max(1, Math.round(p * 100)));
+      if (p &gt;= 1){ clearInterval(id); res(); }
+    }, 40);
+  });
+  Promise.all([detectFile(f), timer]).then(() =&gt; {
+    if (run !== waitRun) return;
+    wait.hidden = true;
+    $(&#x27;#info&#x27;).innerHTML = pendingInfo;
+    if (KIND) feat.hidden = false;
+    refreshGo();
+  });
 }
 
 function refreshGo(){
@@ -1308,11 +1369,25 @@ async function saveFile(blob, filename){
   toast(&#x27;Đã tải file — mở Files để chép đè vào game.&#x27;);
 }
 
+function runGoWait(ms){
+  const box = $(&#x27;#goWait&#x27;), pct = $(&#x27;#goPct&#x27;), fill = $(&#x27;#goFill&#x27;);
+  const set = v =&gt; { pct.textContent = v + &#x27;%&#x27;; fill.style.width = v + &#x27;%&#x27;; box.setAttribute(&#x27;aria-valuenow&#x27;, v); };
+  set(1); box.hidden = false;
+  return new Promise(res =&gt; {
+    const t0 = performance.now(), id = setInterval(() =&gt; {
+      const q = Math.min(1, (performance.now() - t0) / ms);
+      set(Math.max(1, Math.round(q * 100)));
+      if (q &gt;= 1){ clearInterval(id); box.hidden = true; res(); }
+    }, 40);
+  });
+}
+
 $(&#x27;#go&#x27;).addEventListener(&#x27;click&#x27;, async () =&gt; {
   if (!bundleFile) return;
   const out = $(&#x27;#out&#x27;);
-  out.innerHTML = `&lt;div class=&quot;msg warn&quot;&gt;Đang xử lý…&lt;/div&gt;`;
+  out.innerHTML = &#x27;&#x27;;
   $(&#x27;#go&#x27;).disabled = true;
+  const timer = runGoWait(3000);            // chờ 3 giây có thanh tiến trình rồi mới hiện kết quả
 
   try {
     if (!bundleData) bundleData = new Uint8Array(await bundleFile.arrayBuffer());
@@ -1353,6 +1428,7 @@ $(&#x27;#go&#x27;).addEventListener(&#x27;click&#x27;, async () =&gt; {
       res = await applyPreset3(bundleData, bundle, opt);
     }
 
+    await timer;
     const rowsHtml = res.rows.map(r =&gt;
       `&lt;tr&gt;${r.map((c,i) =&gt; i === 0 ? `&lt;td&gt;${c}&lt;/td&gt;` : `&lt;td&gt;${res.html ? c : esc(c)}&lt;/td&gt;`).join(&#x27;&#x27;)}&lt;/tr&gt;`
     ).join(&#x27;&#x27;);
@@ -1379,6 +1455,7 @@ $(&#x27;#go&#x27;).addEventListener(&#x27;click&#x27;, async () =&gt; {
     });
   } catch (e){
     console.error(e);
+    await timer;
     out.innerHTML = `&lt;div class=&quot;msg bad&quot;&gt;Lỗi: ${esc(e.message)}&lt;/div&gt;`;
   } finally {
     refreshGo();
@@ -1405,6 +1482,7 @@ $(&#x27;#go&#x27;).addEventListener(&#x27;click&#x27;, async () =&gt; {
       <div class="drop" id="hDrop" tabindex="0" role="button" aria-label="Chọn file"><strong>Nhấn Vào Đây Để Nhập File</strong><span>make by @qphungios</span></div>
       <input type="file" id="hPick">
       <div class="msg" id="hMsg" role="status"></div>
+      <div class="wait" id="hWait" hidden role="progressbar" aria-valuemin="1" aria-valuemax="100" aria-valuenow="1"><div class="wait-top"><span>Đang kiểm tra file, vui lòng chờ…</span><b>1%</b></div><div class="bar"><i></i></div></div>
       <div class="info" id="hInfo" hidden><h3 id="hName">Kết quả</h3><dl id="hDl"></dl></div>
     </section>
   </div>
@@ -1417,8 +1495,8 @@ $(&#x27;#go&#x27;).addEventListener(&#x27;click&#x27;, async () =&gt; {
       <input type="file" id="aPick">
       <div class="drop" id="bDrop" tabindex="0" role="button" style="margin-top:10px"><strong>File Số 2 </strong><span id="bName">Nhấn Vào Đây Để Nhập File</span></div>
       <input type="file" id="bPick">
-      <div class="row"><button id="bClear" disabled>Xóa file Số 2</button><button id="xClear" disabled>Xóa All File</button></div>
-      <div class="msg" id="xMsg" role="status"></div>
+            <div class="msg" id="xMsg" role="status"></div>
+      <div class="wait" id="xWait" hidden role="progressbar" aria-valuemin="1" aria-valuemax="100" aria-valuenow="1"><div class="wait-top"><span>Đang kiểm tra file, vui lòng chờ…</span><b>1%</b></div><div class="bar"><i></i></div></div>
     </section>
     <section id="xView" hidden>
       <h2 id="xTitle">Hex</h2>
@@ -1477,9 +1555,11 @@ const CONFIG = {
   ],
   contactText: "Hợp Tác, Mua File,Tool Liên Hệ Qua Thông Tin :",
   contactLinks: [
-    { label: "Telegram", url: "https://t.me/qphungios" },
-    { label: "Kênh Tele", url: "https://t.me/qphungioz" },
-    { label: "Zalo",    url: "https://zalo.me/0348609562" }
+    { label: "Telegram",   sub: "@qphungios",   url: "https://t.me/qphungios" },
+    { label: "Kênh Tele",  sub: "@qphungioz",   url: "https://t.me/qphungioz" },
+    { label: "Zalo",       sub: "0348609562",   url: "https://zalo.me/0348609562" },
+    { label: "Telegram Chats", sub: "@cqpios",  url: "https://t.me/cqpios" },
+    { label: "Link thêm",  sub: "Sắp cập nhật", url: "" }   /* điền url để bật ô này */
   ]
 };
 /* ====================================== */
@@ -1498,34 +1578,37 @@ function showInfo(f){
   $("iExt").textContent = dot > 0 ? f.name.slice(dot) : "(không có đuôi)";
   $("iSize").textContent = `${fmtSize(f.size)} (${f.size.toLocaleString("vi-VN")} byte)`;
   $("info").hidden = false;
-  $("btnClear").disabled = false;
 }
 function clearFile(){
   $("info").hidden = true;
-  $("btnClear").disabled = true;
   hideOffset();
 }
+let aimRun = 0;
 function importFiles(list){
   if(!list || !list.length) return;
   if(list.length > 1){ say("Chỉ được nhập 1 file mỗi lần. Hãy chọn lại.", "bad"); return; }
-  const f = list[0];
+  const f = list[0], run = ++aimRun;
   if(!isValid(f.name)){
+    cancelBar("aimWait");
     clearFile();
     say(`Đã bỏ qua “${f.name}”: chỉ nhận file có tên AssetIndexer.`, "bad");
     return;
   }
-  showInfo(f);
-  say("Đã nhập file hợp lệ.", "ok");
   hideOffset();
-  offsetTimer = setTimeout(() => { $("secOffset").hidden = false; }, 3000); // chờ 3 giây rồi hiện mục 2
+  $("info").hidden = true;
+  say("");
+  waitBar("aimWait", 3000).then(ok => {            // chờ 3 giây có thanh tiến trình rồi mới hiện
+    if(!ok || run !== aimRun) return;
+    showInfo(f);
+    say("Đã nhập file hợp lệ.", "ok");
+    $("secOffset").hidden = false;
+  });
 }
 
 const drop = $("drop"), pick = $("pick");
 drop.onclick = () => pick.click();
 drop.onkeydown = e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); pick.click(); } };
-$("btnFile").onclick = () => pick.click();
 pick.onchange = e => { importFiles(e.target.files); e.target.value = ""; };
-$("btnClear").onclick = () => { clearFile(); say("Đã xóa file đã nhập."); };
 ["dragenter","dragover"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
 ["dragleave","drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); }));
 drop.addEventListener("drop", e => importFiles(e.dataTransfer.files));
@@ -1534,7 +1617,7 @@ drop.addEventListener("drop", e => importFiles(e.dataTransfer.files));
 let current = null, offsetTimer = null, dlTimer = null, tick = null;
 
 function resetDownload(){
-  clearTimeout(dlTimer); clearInterval(tick);
+  clearTimeout(dlTimer); clearInterval(tick); cancelBar("dlWait");
   $("btnSample").disabled = false;
   $("btnGo").hidden = true;
   $("dlMsg").textContent = "";
@@ -1565,25 +1648,23 @@ $("btnSample").onclick = () => {
   if(!current) return;
   resetDownload();
   $("btnSample").disabled = true;
-  let left = 10 + Math.floor(Math.random() * 6);   // chờ ngẫu nhiên 5–13 giây
-  const show = () => { $("dlMsg").textContent = `Đang Tiến Hành Thay Ofset còn ${left} giây`; };
-  show();
-  tick = setInterval(() => { left = Math.max(0, left - 1); show(); }, 1000);
-  dlTimer = setTimeout(() => {
-    clearInterval(tick);
+  const sec = 10 + Math.floor(Math.random() * 6);   // chờ ngẫu nhiên 10–15 giây, hiện bằng thanh tiến trình
+  waitBar("dlWait", sec * 1000).then(ok => {
+    if(!ok) return;
     $("dlMsg").textContent = "Tải File Đã Thay Ofset";
     $("btnSample").disabled = false;
     $("btnGo").href = current.url;                  // link tải của mẫu đang chọn (CONFIG.samples)
     $("btnGo").hidden = false;                      // hiện thêm nút Dowload bên cạnh
-  }, left * 1000);
+  });
 };
 
 /* ---- Liên hệ ---- */
 $("contactText").textContent = CONFIG.contactText;
 for(const l of CONFIG.contactLinks){
   const li = document.createElement("li"), a = document.createElement("a");
-  a.textContent = l.label; a.href = l.url;
-  a.target = "_blank"; a.rel = "noopener noreferrer";
+  a.textContent = l.label;
+  if(l.sub){ const sm = document.createElement("small"); sm.textContent = l.sub; a.appendChild(sm); }
+  if(l.url){ a.href = l.url; a.target = "_blank"; a.rel = "noopener noreferrer"; } else { a.className = "off"; a.setAttribute("aria-disabled","true"); }
   li.appendChild(a); $("contactLinks").appendChild(li);
 }
 const toHex=u=>Array.from(u,x=>x.toString(16).padStart(2,"0")).join("");
@@ -1680,6 +1761,20 @@ addEventListener("message",e=>{
 });
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const wait=()=>new Promise(r=>setTimeout(r,30));
+function waitBar(id,ms){
+  const box=$(id),pct=box.querySelector("b"),fill=box.querySelector("i");
+  const run=box._run=(box._run||0)+1;
+  const set=p=>{pct.textContent=p+"%";fill.style.width=p+"%";box.setAttribute("aria-valuenow",p)};
+  set(1);box.hidden=false;
+  return new Promise(res=>{
+    const t0=performance.now(),iv=setInterval(()=>{
+      if(box._run!==run){clearInterval(iv);return res(false)}
+      const p=Math.min(1,(performance.now()-t0)/ms);set(Math.max(1,Math.round(p*100)));
+      if(p>=1){clearInterval(iv);box.hidden=true;res(true)}
+    },40);
+  });
+}
+const cancelBar=id=>{const b=$(id);b._run=(b._run||0)+1;b.hidden=true};
 function wire(dropEl,inputEl,cb){
   dropEl.onclick=()=>inputEl.click();
   dropEl.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();inputEl.click()}};
@@ -1696,12 +1791,15 @@ const HASHES=[["MD5",md5],["SHA-1",u=>subtle("SHA-1",u)],["SHA-256",u=>subtle("S
 let hRun=0;
 async function doHash(f){
   const run=++hRun,m=$("hMsg");
-  m.className="msg";m.textContent="Đang đọc file…";
-  let u;try{u=await readU8(f)}catch(e){m.className="msg bad";m.textContent="Không đọc được file (có thể quá lớn).";return}
+  m.className="msg";m.textContent="";
+  $("hInfo").hidden=true;
+  const w=waitBar("hWait",1000);
+  let u;try{u=await readU8(f)}catch(e){cancelBar("hWait");m.className="msg bad";m.textContent="Không đọc được file (có thể quá lớn).";return}
   $("hName").textContent=f.name;
   const dl=$("hDl");
   dl.innerHTML=`<dt>Kiểm Tra Byte</dt><dd>${fmtSize(u.length)} (${u.length.toLocaleString("vi-VN")} byte)</dd>`+
     HASHES.map(([n],i)=>`<dt>${n}</dt><dd class="hrow"><code id="h${i}">đang tính…</code><button id="c${i}" hidden>Sao chép</button></dd>`).join("");
+  await w; if(run!==hRun)return;
   $("hInfo").hidden=false;
   for(let i=0;i<HASHES.length;i++){
     await wait(); if(run!==hRun)return;
@@ -1767,7 +1865,6 @@ function renderHex(){
   $("xB").innerHTML=B?`<div class="hint">File B: ${esc(B.n)}</div><pre class="hex">${rowsHtml(B.d,pos,A.d,bpr)}</pre>`:"";
 }
 function refreshX(){
-  $("xClear").disabled=!A&&!B;$("bClear").disabled=!B;
   $("aName").textContent=A?`${A.n} · ${fmtSize(A.d.length)}`:"Chạm hoặc kéo thả file bất kỳ";
   $("bName").textContent=B?`${B.n} · ${fmtSize(B.d.length)}`:"Chạm hoặc kéo thả file bất kỳ";
   $("xDiff").hidden=true;
@@ -1775,18 +1872,21 @@ function refreshX(){
   renderHex();
 }
 async function loadSlot(which,f){
-  const m=$("xMsg");m.className="msg";m.textContent="Đang đọc file…";
+  const m=$("xMsg");m.className="msg";m.textContent="";
+  $("xView").hidden=true;$("xDiff").hidden=true;
+  const w=waitBar("xWait",3000);
   try{
-    const o={n:f.name,d:await readU8(f)};
+    const d=await readU8(f);
+    const live=await w;
+    const o={n:f.name,d};
     if(which==="A"){A=o;pos=0}else{B=o}
-    m.textContent="";refreshX();
+    if(!live)return;
+    refreshX();
     if(which==="B"&&!A){m.className="msg bad";m.textContent="Hãy nhập File A để bắt đầu so sánh."}
-  }catch(e){m.className="msg bad";m.textContent="Không đọc được file (có thể quá lớn)."}
+  }catch(e){cancelBar("xWait");m.className="msg bad";m.textContent="Không đọc được file (có thể quá lớn)."}
 }
 wire($("aDrop"),$("aPick"),f=>loadSlot("A",f));
 wire($("bDrop"),$("bPick"),f=>loadSlot("B",f));
-$("bClear").onclick=()=>{B=null;refreshX()};
-$("xClear").onclick=()=>{A=null;B=null;pos=0;$("xMsg").textContent="";refreshX()};
 $("pPrev").onclick=()=>{pos-=PAGE;renderHex()};
 $("pNext").onclick=()=>{pos+=PAGE;renderHex()};
 const goOff=()=>{const v=parseInt($("goto").value.trim().replace(/^0x/i,""),16);if(!isNaN(v)){pos=Math.floor(v/PAGE)*PAGE;renderHex()}};
